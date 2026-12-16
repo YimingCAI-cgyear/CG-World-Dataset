@@ -1,0 +1,21 @@
+{
+  "schema": "cgw.sources",
+  "segment_id": "${SEGMENT_ID}",
+  "checked_at": "${CHECKED_AT}",
+  "path_map": [],
+  "sources": [
+    {
+      "source_id": "${SOURCE_ID}",
+      "kind": "${SOURCE_KIND}",
+      "declared_path": "${DECLARED_PATH}",
+      "path": "${RESOLVED_PATH}",
+      "status": "missing",
+      "method": "${SOURCE_METHOD}",
+      "exists": false,
+      "size_bytes": null,
+      "mtime": null,
+      "sha256": null,
+      "note": null
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"event_id":"${EVENT_ID}","event_type":"${EVENT_TYPE}","taxonomy":"${EVENT_TAXONOMY}","start_frame":0,"end_frame":0,"participants":["${INSTANCE_ID}"],"contact_refs":["${CONTACT_ID}"],"attributes":{},"origin":"source","method":"${EVENT_METHOD}","confidence":1,"source_refs":["${SOURCE_ID}"],"quality":"unverified"}

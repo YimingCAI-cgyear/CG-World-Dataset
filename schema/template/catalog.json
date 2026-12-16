@@ -1,0 +1,10 @@
+{
+  "schema": "cgw.catalog",
+  "dataset_root": "${DATASET_ROOT}",
+  "build": {
+    "build_id": "${BUILD_ID}",
+    "generated_at": "${GENERATED_AT}"
+  },
+  "assets_index": "assets/index.json",
+  "segments": []
+}

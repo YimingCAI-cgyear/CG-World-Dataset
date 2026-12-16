@@ -1,0 +1,1 @@
+{"contact_id":"${CONTACT_ID}","start_frame":0,"end_frame":0,"participants":["${INSTANCE_ID_A}","${INSTANCE_ID_B}"],"kind":"${CONTACT_KIND}","attributes":{"contact_role":"${CONTACT_ROLE}","pair_type":"${CONTACT_PAIR_TYPE}","threshold_m":0},"origin":"source","method":"${CONTACT_METHOD}","confidence":1,"source_refs":["${SOURCE_ID}"],"quality":"unverified"}

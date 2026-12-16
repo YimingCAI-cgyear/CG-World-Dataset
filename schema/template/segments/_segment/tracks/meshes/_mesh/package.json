@@ -1,0 +1,11 @@
+{
+  "schema": "cgw.mesh_package",
+  "parts": [
+    {
+      "part_index": 0,
+      "dag_path": "${DAG_PATH}",
+      "polygon_count": 0,
+      "material": []
+    }
+  ]
+}

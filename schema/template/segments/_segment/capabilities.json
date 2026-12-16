@@ -1,0 +1,286 @@
+{
+  "schema": "cgw.capabilities",
+  "segment_id": "${SEGMENT_ID}",
+  "channels": [
+    {
+      "id": "${TRACK_ID_MESH_GEOMETRY}",
+      "subject": {
+        "kind": "instance",
+        "id": "${INSTANCE_ID_DYNAMIC}"
+      },
+      "channel": "mesh_geometry",
+      "value_schema": "mesh_geometry_external",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": {
+        "path": "tracks/meshes/${INSTANCE_ID_DYNAMIC}",
+        "encoding": "external",
+        "space": "canonical_world",
+        "unit": "m",
+        "format": "cgw_mesh_bundle_json+f32le+topology_u32le",
+        "deformation_kind": "skinned"
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": "${SOURCE_ID}",
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${TRACK_ID_TRANSFORM}",
+      "subject": {
+        "kind": "instance",
+        "id": "${INSTANCE_ID_DYNAMIC}"
+      },
+      "channel": "transform",
+      "value_schema": "transform_tqs",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": {
+        "path": "tracks/${TRACK_ID_TRANSFORM}.jsonl",
+        "encoding": "jsonl_columns",
+        "columns": [
+          "frame",
+          "tx",
+          "ty",
+          "tz",
+          "qx",
+          "qy",
+          "qz",
+          "qw",
+          "sx",
+          "sy",
+          "sz"
+        ]
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": "${SOURCE_ID}",
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${TRACK_ID_POSE}",
+      "subject": {
+        "kind": "instance",
+        "id": "${INSTANCE_ID_DYNAMIC}"
+      },
+      "channel": "joint_pose",
+      "value_schema": "joint_pose_tqs",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": {
+        "path": "tracks/${TRACK_ID_POSE}.bin",
+        "encoding": "f32le",
+        "layout": "frame_major_joint_major",
+        "shape": [
+          "frame",
+          "joint",
+          10
+        ],
+        "space": "local"
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": "${SOURCE_ID}",
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${TRACK_ID_CAMERA_POSE}",
+      "subject": {
+        "kind": "camera",
+        "id": "${CAMERA_ID}"
+      },
+      "channel": "camera_pose",
+      "value_schema": "camera_pose",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": {
+        "path": "tracks/${TRACK_ID_CAMERA_POSE}.jsonl",
+        "encoding": "jsonl_columns",
+        "columns": [
+          "frame",
+          "tx",
+          "ty",
+          "tz",
+          "qx",
+          "qy",
+          "qz",
+          "qw"
+        ]
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": "${SOURCE_ID}",
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${TRACK_ID_MASK_IDS}",
+      "subject": {
+        "kind": "camera",
+        "id": "${CAMERA_ID}"
+      },
+      "channel": "mask_ids",
+      "value_schema": "mask_ids",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": {
+        "path": "tracks/${TRACK_ID_MASK_IDS}.u8",
+        "encoding": "u8",
+        "layout": "frame_major_row_major",
+        "shape": [
+          "frame",
+          "height",
+          "width"
+        ],
+        "width_px": 0,
+        "height_px": 0,
+        "background_id": 0,
+        "layer_index": 0,
+        "layer_count": 1,
+        "camera_id": "${CAMERA_ID}"
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": "${SOURCE_ID}",
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${CAMERA_ID}:depth",
+      "subject": {
+        "kind": "camera",
+        "id": "${CAMERA_ID}"
+      },
+      "channel": "depth",
+      "value_schema": "depth_map",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "dense"
+      },
+      "data": null,
+      "coverage": {
+        "status": "missing",
+        "quality": "not_available",
+        "reason": "no_depth_pass_or_cache"
+      },
+      "source_ref": null,
+      "derived_from": null,
+      "attributes": {}
+    },
+    {
+      "id": "${SEGMENT_ID}:events",
+      "subject": {
+        "kind": "segment",
+        "id": null
+      },
+      "channel": "event",
+      "value_schema": "event_interval",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "interval"
+      },
+      "data": {
+        "path": "annotations/events.jsonl",
+        "encoding": "jsonl_interval"
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": null,
+      "derived_from": null,
+      "attributes": {
+        "taxonomy": "cgw.embodied_actions",
+        "predefined_event_types": [
+          "locomotion.walk",
+          "locomotion.turn",
+          "interaction.pick_up",
+          "interaction.hold",
+          "interaction.put_down",
+          "posture.sit"
+        ],
+        "evaluated_event_types": {},
+        "category_policy": "Emit only predefined event types with explicit geometric evidence; record evaluated non-detections in attributes."
+      }
+    },
+    {
+      "id": "${SEGMENT_ID}:contacts",
+      "subject": {
+        "kind": "segment",
+        "id": null
+      },
+      "channel": "contact",
+      "value_schema": "contact_interval",
+      "time": {
+        "range": [
+          0,
+          0
+        ],
+        "sampling": "interval"
+      },
+      "data": {
+        "path": "annotations/contacts.jsonl",
+        "encoding": "jsonl_interval"
+      },
+      "coverage": {
+        "status": "available",
+        "quality": "unverified",
+        "reason": null
+      },
+      "source_ref": null,
+      "derived_from": null,
+      "attributes": {}
+    }
+  ],
+  "derivations": []
+}

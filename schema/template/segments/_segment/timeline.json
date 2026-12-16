@@ -1,0 +1,39 @@
+{
+  "schema": "cgw.timeline",
+  "segment_id": "${SEGMENT_ID}",
+  "fps": 0,
+  "frame_basis": "source_frame",
+  "ranges": {
+    "source": [
+      0,
+      0
+    ],
+    "observed": [
+      0,
+      0
+    ],
+    "canonical": [
+      0,
+      0
+    ],
+    "video": [
+      0,
+      0
+    ]
+  },
+  "duration_s": 0,
+  "frame_map": {
+    "status": "missing",
+    "source_basis": "source_frame",
+    "video_basis": "video_frame_label",
+    "runs": [],
+    "truncated_tail": false
+  },
+  "alignment": {
+    "status": "missing",
+    "method": null,
+    "quality": null,
+    "note": null,
+    "evidence": []
+  }
+}

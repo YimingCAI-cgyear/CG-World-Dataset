@@ -1,0 +1,27 @@
+{
+  "schema": "cgw.asset_topology",
+  "asset_id": "${ASSET_ID}",
+  "status": "missing",
+  "index_encoding": "u32le",
+  "coverage": {
+    "status": "missing",
+    "reason": "${REASON}",
+    "quality": "not_available"
+  },
+  "index_count_total": 0,
+  "source_mesh_count": 0,
+  "source_path": "${SOURCE_PATH}",
+  "index_layout": "part_major",
+  "topology_state": "asset_default",
+  "winding": "source_triangle_order",
+  "parts": [],
+  "blob": {
+    "path": "${ASSET_ID}.indices.u32",
+    "sha256": "${SHA256}",
+    "byte_length": 0
+  },
+  "topology_semantics": "triangle_indices_only",
+  "source_ref": "${ASSET_SOURCE_ID}",
+  "quality": "unverified",
+  "topology_mesh_count": 0
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "cgw.rest_pose",
+  "asset_id": "${ASSET_ID}",
+  "binary": {
+    "path": "${ASSET_ID}.rest_pose.f32",
+    "sha256": "${SHA256}",
+    "byte_length": 0
+  },
+  "layout": "joint_major",
+  "reference_state": "asset_default_frame",
+  "space": "local",
+  "joint_count": 0,
+  "fields_per_joint": [
+    "tx",
+    "ty",
+    "tz",
+    "qx",
+    "qy",
+    "qz",
+    "qw",
+    "sx",
+    "sy",
+    "sz"
+  ],
+  "encoding": "f32le",
+  "shape": [
+    0,
+    10
+  ],
+  "source_frame": 0,
+  "source_ref": "${ASSET_SOURCE_ID}",
+  "quality": "unverified",
+  "method": "${METHOD}",
+  "unit": "m",
+  "source_path": "${SOURCE_PATH}"
+}

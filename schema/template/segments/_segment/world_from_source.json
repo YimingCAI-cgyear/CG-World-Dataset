@@ -1,0 +1,35 @@
+{
+  "schema": "cgw.world_transform",
+  "segment_id": "${SEGMENT_ID}",
+  "source_frame": "${SOURCE_FRAME}",
+  "canonical_frame": "z_up_right_handed_m",
+  "matrix_4x4": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "matrix_layout": "row_major",
+  "determinant": 1,
+  "status": "unverified"
+}

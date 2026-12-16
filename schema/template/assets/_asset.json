@@ -1,0 +1,46 @@
+{
+  "schema": "cgw.asset",
+  "asset_id": "${ASSET_ID}",
+  "revision": "${ASSET_REVISION}",
+  "kind": "${ASSET_KIND}",
+  "identity": {
+    "name": "${ASSET_NAME}",
+    "aliases": [],
+    "category": "${ASSET_CATEGORY}",
+    "description": null,
+    "urn": null
+  },
+  "status": "missing",
+  "source_ref": "${ASSET_SOURCE_ID}",
+  "units": {
+    "length": "m",
+    "up_axis": "z",
+    "handedness": "right"
+  },
+  "mesh_geometry": {
+    "mesh_count": 0,
+    "topology_ref": null
+  },
+  "rig": {
+    "root": null,
+    "joint_count": 0,
+    "rest_pose_ref": null,
+    "bind_pose_ref": null,
+    "joints": []
+  },
+  "materials": [],
+  "appearance_defaults": {
+    "material_bindings": [],
+    "material_overrides": [],
+    "observed_shader_counts": []
+  },
+  "physics_defaults": {
+    "collision": null,
+    "rigid_body": null,
+    "cloth": null,
+    "hair": null
+  },
+  "nodes": [],
+  "dependencies": [],
+  "variants": []
+}

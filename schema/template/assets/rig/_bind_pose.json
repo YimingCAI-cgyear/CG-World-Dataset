@@ -1,0 +1,35 @@
+{
+  "schema": "cgw.bind_pose",
+  "asset_id": "${ASSET_ID}",
+  "binary": {
+    "path": "${ASSET_ID}.bind_pose.f32",
+    "sha256": "${SHA256}",
+    "byte_length": 0
+  },
+  "shape": [
+    0,
+    4,
+    4
+  ],
+  "binding_count": 0,
+  "binding_entry_count": 0,
+  "bound_joint_count": 0,
+  "duplicate_joint_binding_count": 0,
+  "joint_count_total": 0,
+  "coverage": {
+    "status": "missing",
+    "reason": "${REASON}",
+    "quality": "not_available"
+  },
+  "source_ref": "${ASSET_SOURCE_ID}",
+  "quality": "unverified",
+  "method": "${METHOD}",
+  "unit": "m",
+  "layout": "binding_major_joint_major",
+  "matrix_layout": "row_major",
+  "matrix_convention": "joint_to_canonical_world",
+  "encoding": "f32le",
+  "vector_convention": "column_vector",
+  "source_path": "${SOURCE_PATH}",
+  "bindings": []
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "cgw.mesh_frame",
+  "frame": 0,
+  "topology_id": "topo_${TOPOLOGY_HASH16}",
+  "parts": [
+    {
+      "part_index": 0,
+      "vertex_count": 0,
+      "vertex_offset": 0,
+      "bounds_m": {
+        "min_m": [0, 0, 0],
+        "max_m": [0, 0, 0]
+      }
+    }
+  ]
+}

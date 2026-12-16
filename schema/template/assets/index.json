@@ -1,0 +1,29 @@
+{
+  "schema": "cgw.asset_index",
+  "sources": [
+    {
+      "source_id": "${ASSET_SOURCE_ID}",
+      "kind": "${ASSET_SOURCE_KIND}",
+      "declared_path": "${ASSET_SOURCE_DECLARED_PATH}",
+      "path": "${ASSET_SOURCE_PATH}",
+      "status": "missing",
+      "method": "${ASSET_SOURCE_METHOD}",
+      "exists": false,
+      "size_bytes": null,
+      "mtime": null,
+      "sha256": null,
+      "note": null
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "${ASSET_ID}",
+      "revision": "${ASSET_REVISION}",
+      "kind": "${ASSET_KIND}",
+      "name": "${ASSET_NAME}",
+      "path": "assets/${ASSET_ID}.json",
+      "status": "missing",
+      "variants": []
+    }
+  ]
+}

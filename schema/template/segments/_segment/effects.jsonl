@@ -1,0 +1,1 @@
+{"effect_id":"${EFFECT_ID}","subject_id":null,"effect_type":"${EFFECT_TYPE}","category":"${EFFECT_CATEGORY}","asset_ref":{"asset_id":"${ASSET_ID}","revision":"${ASSET_REVISION}","node_id":null,"variant_id":null},"span":[0,0],"source_ref":"${SOURCE_ID}","attributes":{},"base":{"reference_frame":0},"tracks":{"mesh_geometry":"${TRACK_ID_MESH_GEOMETRY}"}}

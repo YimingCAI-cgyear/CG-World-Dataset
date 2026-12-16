@@ -1,0 +1,1426 @@
+{
+  "schema": "cgw.contract",
+  "template_root": "template",
+  "conceptual_model": {
+    "planes": [
+      "asset",
+      "segment_world",
+      "task_consumer"
+    ],
+    "segment_entities": [
+      "instance",
+      "effect",
+      "light",
+      "camera"
+    ],
+    "asset_scope": "Assets are global, revisioned definitions. Instances reference an exact asset revision or subasset node.",
+    "segment_scope": "A segment owns visible physical instance occurrences, visible non-physical effects, one lights table, one delivery camera, timeline, sources, capabilities, and all per-frame or interval payloads.",
+    "capability_scope": "capabilities.json is the sole channel registry and capability declaration. It describes available, partial, missing, blocked, and not-applicable channels.",
+    "task_boundary": "Task definitions, prompts, questions, answers, task labels, splits, sample selection, and shards are outside this contract.",
+    "derived_policy": "Frame navigation, mesh frame indexes, 2D boxes, normalized observations, and capability summaries are derived by readers or task compilers.",
+    "metadata": "Asset lineage resolves in assets/index.json#sources and segment lineage resolves in segment sources.json. Payload rows do not repeat schema, segment, instance, frame, unit, quality, or lineage metadata.",
+    "camera_convention": "Camera pose is fixed to camera_to_world with local +X right, +Y up, and -Z forward; matrices are row-major with column-vector multiplication; quaternion order is xyzw and the sign is canonicalized to qw >= 0.",
+    "payload_scope": "Track payloads live under tracks/; events and contacts live under annotations/.",
+    "instance_hierarchy": "parent_instance_id is always present. It is null for a root instance and contains another instance_id for a child instance in the same segment.",
+    "instance_scope": "Instances are physical scene objects with a segment-stable instance_id, independent geometry or physical proxy, and a lifecycle span; they can serve as subjects for tracking, asset binding, or semantic annotation, and their geometry intersects the delivery camera frustum and projects inside the delivery image in at least one frame, including fully occluded objects. Effects, lights, and the delivery camera are not instances.",
+    "light_scope": "Lights are scene parameters stored in lights.jsonl. They are never maskable objects and never contribute to object_id_map.",
+    "effect_scope": "Effects are visible non-physical phenomena such as smoke, fire, particles, volumetrics, or postprocess layers. They may own assets and tracks but are never physical instances and never receive instance mask IDs.",
+    "appearance_policy": "Asset appearance_defaults describes source material defaults. An instance whose observed appearance is constant across its span stores a coarse VLM-inferred semantic appearance once in instances.jsonl#base.appearance_vlm."
+  },
+  "keys": {
+    "asset": [
+      "asset_id",
+      "revision"
+    ],
+    "instance": [
+      "segment_id",
+      "instance_id"
+    ],
+    "camera": [
+      "segment_id",
+      "camera_id"
+    ],
+    "capability": [
+      "segment_id",
+      "capability_id"
+    ],
+    "annotation": [
+      "segment_id",
+      "event_id or contact_id"
+    ],
+    "light": [
+      "segment_id",
+      "light_id"
+    ],
+    "effect": [
+      "segment_id",
+      "effect_id"
+    ]
+  },
+  "ownership": {
+    "asset_identity": "assets/<asset_id>.json#identity",
+    "asset_mesh_geometry": "assets/<asset_id>.json#mesh_geometry",
+    "asset_rig": "assets/<asset_id>.json#rig",
+    "asset_materials": "assets/<asset_id>.json#materials",
+    "asset_defaults": "assets/<asset_id>.json#appearance_defaults,physics_defaults",
+    "asset_nodes": "assets/<asset_id>.json#nodes",
+    "instance_identity": "instances.jsonl#instance_id,subject_id,type,category",
+    "instance_asset_binding": "instances.jsonl#asset_ref",
+    "instance_span": "instances.jsonl#span",
+    "instance_base": "instances.jsonl#base",
+    "instance_tracks": "instances.jsonl#tracks",
+    "camera_static": "camera.json#calibration,lens,pose_convention",
+    "camera_tracks": "camera.json#tracks",
+    "channel_registry": "capabilities.json#channels",
+    "track_payloads": "capabilities.json#channels[].data.path",
+    "mesh_effective_topology": "tracks/meshes/<instance_id>/topologies/<topology_id>.json",
+    "mesh_frame_topology": "frame_<frame>.json#topology_id",
+    "depth_payload": "capabilities.json#channels[].data.path",
+    "depth_valid_mask": "capabilities.json#channels[].data.valid_mask.path",
+    "mask_payload": "capabilities.json#channels[].data.path",
+    "mask_labels_document": "tracks/<mask_stem>.labels.json",
+    "mask_id_map": "tracks/<mask_stem>.labels.json#object_id_map",
+    "world_transform": "world_from_source.json#matrix_4x4",
+    "time_facts": "timeline.json",
+    "asset_source_lineage": "assets/index.json#sources",
+    "segment_source_lineage": "segments/<segment_key>/sources.json#sources",
+    "generic_events": "annotations/events.jsonl",
+    "generic_contacts": "annotations/contacts.jsonl",
+    "world_navigation": "not stored; derived",
+    "box2d": "not stored; derived by task compiler",
+    "task_artifacts": "outside this contract",
+    "instance_hierarchy": "instances.jsonl#parent_instance_id",
+    "light_identity": "lights.jsonl#light_id,name,light_type,category,span,source_ref",
+    "light_base": "lights.jsonl#base",
+    "light_tracks": "lights.jsonl#tracks",
+    "effect_identity": "effects.jsonl#effect_id,subject_id,effect_type,category,asset_ref,span,source_ref",
+    "effect_base": "effects.jsonl#base",
+    "effect_tracks": "effects.jsonl#tracks",
+    "instance_appearance_vlm": "instances.jsonl#base.appearance_vlm"
+  },
+  "field_policy": {
+    "presence": "exact_except_declared_sparse_objects",
+    "missing_value": "null, empty array, or empty object as defined by the field set; never omit a declared field outside a declared sparse object",
+    "container_rule": "Array items and typed map entries follow their own field set. An empty array or empty object is explicit and is not replaced by omission.",
+    "top_level_rule": "Every key listed in allowed_top_level is mandatory and no other key is permitted.",
+    "nested_rule": "Every object matched by required_fields and not declared in sparse_objects has exactly that field set. Data-driven maps such as tracks, attributes, object_id_map, and path_map are containers, not schema field sets."
+  },
+  "object_bindings": {
+    "cgw.asset_index": {"sources": "source_record[]", "assets": "asset_index_entry[]"},
+    "cgw.asset": {"identity": "asset_identity", "units": "asset_units", "mesh_geometry": "asset_mesh_geometry", "rig": "asset_rig", "materials": "asset_material[]", "appearance_defaults": "asset_appearance_defaults", "physics_defaults": "asset_physics_defaults", "nodes": "asset_node[]", "dependencies": "asset_dependency[]", "variants": "asset_variant[]"},
+    "asset_rig": {"joints": "asset_joint[]"},
+    "asset_appearance_defaults": {"material_bindings": "asset_material_binding[]", "observed_shader_counts": "asset_shader_count[]"},
+    "cgw.segment": {"identity": "segment_identity", "entrypoints": "segment_entrypoints"},
+    "cgw.timeline": {"ranges": "timeline_ranges", "frame_map": "frame_map", "alignment": "timeline_alignment"},
+    "frame_map": {"runs": "frame_map_run[]"},
+    "cgw.sources": {"sources": "source_record[]"},
+    "cgw.instance": {"asset_ref": "instance_asset_ref", "base": "instance_base"},
+    "instance_base": {"transform": "transform", "appearance_vlm": "appearance_vlm"},
+    "cgw.light": {"base": "light_base"},
+    "light_base": {"transform": "transform", "state": "light_state"},
+    "cgw.effect": {"asset_ref": "effect_asset_ref", "base": "effect_base"},
+    "effect_base": {"transform": "transform"},
+    "cgw.camera": {"calibration": "camera_calibration", "lens": "camera_lens", "tracks": "camera_tracks"},
+    "camera_calibration": {"intrinsics": "camera_intrinsics", "distortion": "camera_distortion"},
+    "cgw.capabilities": {"channels": "cgw.channel[]", "derivations": "cgw.derivation[]"},
+    "cgw.channel": {"subject": "channel_subject", "time": "channel_time", "data": "channel_data", "coverage": "channel_coverage", "derived_from": "channel_derived_from"},
+    "channel_data": {"valid_mask": "channel_valid_mask"},
+    "cgw.mask_labels": {},
+    "cgw.asset_topology": {"coverage": "channel_coverage", "parts": "asset_topology_part[]", "blob": "asset_topology_blob"},
+    "cgw.mesh_package": {"parts": "mesh_package_part[]"},
+    "cgw.mesh_frame": {"parts": "mesh_frame_part[]"},
+    "cgw.mesh_topology": {"parts": "mesh_topology_part[]", "blob": "binary_blob"},
+    "cgw.rest_pose": {"binary": "binary_blob"},
+    "cgw.bind_pose": {"binary": "binary_blob", "coverage": "channel_coverage", "bindings": "bind_pose_binding[]"}
+  },
+  "nullable_fields": [
+    "cgw.instance.asset_ref",
+    "cgw.effect.asset_ref",
+    "instance_base.transform",
+    "cgw.channel.data",
+    "cgw.channel.derived_from",
+    "channel_data.valid_mask"
+  ],
+  "serialization": {
+    "field_order": "declared",
+    "duplicate_keys": "reject",
+    "canonical_document_order": "Every object follows the field order declared in its contract field set. Field order is a serialization invariant, not a semantic value."
+  },
+  "sparse_objects": {
+    "channel_data": {
+      "path": "capabilities.json#channels[].data",
+      "required": [
+        "path",
+        "encoding"
+      ],
+      "optional": [
+        "layout",
+        "columns",
+        "shape",
+        "space",
+        "width_px",
+        "height_px",
+        "near_m",
+        "far_m",
+        "invalid_value",
+        "valid_mask",
+        "background_id",
+        "layer_index",
+        "layer_count",
+        "unit",
+        "camera_id",
+        "format",
+        "deformation_kind"
+      ],
+      "null_values": "forbidden",
+      "rule": "Emit only the payload-description fields required to decode this data object. Omit fields that are not applicable instead of writing null, an empty array, or an empty object. Every available or partial channel still requires path and encoding. A missing, blocked, or not_applicable channel keeps data null at channel level."
+    },
+    "instance_base": {
+      "path": "instances.jsonl#base",
+      "required": [
+        "reference_frame"
+      ],
+      "optional": [
+        "transform",
+        "appearance_vlm",
+        "physics"
+      ],
+      "null_values": "forbidden",
+      "rule": "Emit an optional field only when the instance has an explicit constant value for that fact. appearance_vlm is a VLM-inferred semantic observation for an instance with constant appearance; asset appearance defaults remain in appearance_defaults. Per-frame facts belong to tracks."
+    },
+    "light_base": {
+      "path": "lights.jsonl#base",
+      "required": [
+        "reference_frame"
+      ],
+      "optional": [
+        "transform",
+        "state"
+      ],
+      "null_values": "forbidden",
+      "rule": "Emit a light base field only when the light has an explicit constant value. Per-frame light changes belong to tracks."
+    },
+    "effect_base": {
+      "path": "effects.jsonl#base",
+      "required": [
+        "reference_frame"
+      ],
+      "optional": [
+        "transform"
+      ],
+      "null_values": "forbidden",
+      "rule": "Emit an effect base field only when the effect has an explicit constant value. Per-frame effect changes belong to tracks."
+    }
+  },
+  "allowed_top_level": {
+    "cgw.catalog": [
+      "schema",
+      "dataset_root",
+      "build",
+      "assets_index",
+      "segments"
+    ],
+    "cgw.asset_index": [
+      "schema",
+      "sources",
+      "assets"
+    ],
+    "cgw.asset": [
+      "schema",
+      "asset_id",
+      "revision",
+      "kind",
+      "identity",
+      "status",
+      "source_ref",
+      "units",
+      "mesh_geometry",
+      "rig",
+      "materials",
+      "appearance_defaults",
+      "physics_defaults",
+      "nodes",
+      "dependencies",
+      "variants"
+    ],
+    "cgw.segment": [
+      "schema",
+      "segment_id",
+      "root_family_id",
+      "status",
+      "identity",
+      "entrypoints"
+    ],
+    "cgw.timeline": [
+      "schema",
+      "segment_id",
+      "fps",
+      "frame_basis",
+      "ranges",
+      "duration_s",
+      "frame_map",
+      "alignment"
+    ],
+    "cgw.sources": [
+      "schema",
+      "segment_id",
+      "checked_at",
+      "path_map",
+      "sources"
+    ],
+    "cgw.world_transform": [
+      "schema",
+      "segment_id",
+      "source_frame",
+      "canonical_frame",
+      "matrix_4x4",
+      "matrix_layout",
+      "determinant",
+      "status"
+    ],
+    "cgw.instance": [
+      "instance_id",
+      "parent_instance_id",
+      "subject_id",
+      "type",
+      "category",
+      "asset_ref",
+      "span",
+      "attributes",
+      "base",
+      "tracks"
+    ],
+    "cgw.camera": [
+      "schema",
+      "camera_id",
+      "delivery",
+      "calibration",
+      "lens",
+      "pose_convention",
+      "tracks",
+      "source_ref"
+    ],
+    "cgw.capabilities": [
+      "schema",
+      "segment_id",
+      "channels",
+      "derivations"
+    ],
+    "cgw.channel": [
+      "id",
+      "subject",
+      "channel",
+      "value_schema",
+      "time",
+      "data",
+      "coverage",
+      "source_ref",
+      "derived_from",
+      "attributes"
+    ],
+    "cgw.mask_labels": [
+      "schema",
+      "segment_id",
+      "mask_path",
+      "camera_id",
+      "layer_index",
+      "layer_count",
+      "background_id",
+      "object_id_map"
+    ],
+    "cgw.mesh_package": [
+      "schema",
+      "parts"
+    ],
+    "cgw.mesh_frame": [
+      "schema",
+      "frame",
+      "topology_id",
+      "parts"
+    ],
+    "cgw.mesh_topology": [
+      "schema",
+      "topology_id",
+      "index_encoding",
+      "index_layout",
+      "topology_semantics",
+      "parts",
+      "blob"
+    ],
+    "cgw.derivation": [
+      "id",
+      "status",
+      "inputs",
+      "method",
+      "coverage",
+      "reason"
+    ],
+    "cgw.event": [
+      "event_id",
+      "event_type",
+      "taxonomy",
+      "start_frame",
+      "end_frame",
+      "participants",
+      "contact_refs",
+      "attributes",
+      "origin",
+      "method",
+      "confidence",
+      "source_refs",
+      "quality"
+    ],
+    "cgw.contact": [
+      "contact_id",
+      "start_frame",
+      "end_frame",
+      "participants",
+      "kind",
+      "attributes",
+      "origin",
+      "method",
+      "confidence",
+      "source_refs",
+      "quality"
+    ],
+    "cgw.light": [
+      "light_id",
+      "name",
+      "light_type",
+      "category",
+      "span",
+      "source_ref",
+      "attributes",
+      "base",
+      "tracks"
+    ],
+    "cgw.effect": [
+      "effect_id",
+      "subject_id",
+      "effect_type",
+      "category",
+      "asset_ref",
+      "span",
+      "source_ref",
+      "attributes",
+      "base",
+      "tracks"
+    ]
+  },
+  "required_fields": {
+    "asset_index_entry": [
+      "asset_id",
+      "revision",
+      "kind",
+      "name",
+      "path",
+      "status",
+      "variants"
+    ],
+    "asset_identity": [
+      "name",
+      "aliases",
+      "category",
+      "description",
+      "urn"
+    ],
+    "asset_units": [
+      "length",
+      "up_axis",
+      "handedness"
+    ],
+    "asset_mesh_geometry": [
+      "mesh_count",
+      "topology_ref"
+    ],
+    "asset_rig": [
+      "root",
+      "joint_count",
+      "rest_pose_ref",
+      "bind_pose_ref",
+      "joints"
+    ],
+    "asset_joint": [
+      "name",
+      "parent_joint"
+    ],
+    "asset_material": [
+      "material_id",
+      "name",
+      "shader",
+      "textures",
+      "parameters"
+    ],
+    "mesh_package_part": [
+      "part_index",
+      "dag_path",
+      "polygon_count",
+      "material"
+    ],
+    "mesh_frame_part": [
+      "part_index",
+      "vertex_count",
+      "vertex_offset",
+      "bounds_m"
+    ],
+    "mesh_topology_part": [
+      "part_index",
+      "triangle_count",
+      "index_offset"
+    ],
+    "asset_appearance_defaults": [
+      "material_bindings",
+      "material_overrides",
+      "observed_shader_counts"
+    ],
+    "asset_material_binding": [
+      "material_id",
+      "shader"
+    ],
+    "asset_shader_count": [
+      "shader",
+      "instance_count"
+    ],
+    "asset_physics_defaults": [
+      "collision",
+      "rigid_body",
+      "cloth",
+      "hair"
+    ],
+    "asset_node": [
+      "node_id",
+      "role",
+      "path",
+      "mesh_count",
+      "material_ids"
+    ],
+    "asset_dependency": [
+      "dependency_id",
+      "kind",
+      "declared_path",
+      "path",
+      "status",
+      "exists",
+      "size_bytes",
+      "mtime",
+      "sha256",
+      "note"
+    ],
+    "asset_variant": [
+      "variant_id",
+      "description",
+      "payload_ref"
+    ],
+    "source_record": [
+      "source_id",
+      "kind",
+      "declared_path",
+      "path",
+      "status",
+      "method",
+      "exists",
+      "size_bytes",
+      "mtime",
+      "sha256",
+      "note"
+    ],
+    "instance_asset_ref": [
+      "asset_id",
+      "revision",
+      "node_id",
+      "variant_id"
+    ],
+    "instance_base": [
+      "reference_frame"
+    ],
+    "transform": [
+      "position_m",
+      "rotation_quat_xyzw",
+      "scale"
+    ],
+    "camera_calibration": [
+      "status",
+      "quality",
+      "reason",
+      "image_size",
+      "intrinsics",
+      "distortion",
+      "note"
+    ],
+    "camera_intrinsics": [
+      "fx",
+      "fy",
+      "cx",
+      "cy",
+      "convention"
+    ],
+    "camera_distortion": [
+      "model",
+      "coefficients"
+    ],
+    "camera_lens": [
+      "focal_length_mm",
+      "sensor_width_mm",
+      "sensor_height_mm",
+      "film_fit",
+      "horizontal_film_offset_mm",
+      "vertical_film_offset_mm",
+      "lens_squeeze_ratio",
+      "overscan",
+      "near_clip_m",
+      "far_clip_m",
+      "f_stop",
+      "focus_distance_m",
+      "depth_of_field"
+    ],
+    "camera_tracks": [
+      "pose"
+    ],
+    "segment_identity": [
+      "project",
+      "sequence",
+      "scene",
+      "shot",
+      "source_clip_id",
+      "content_type",
+      "delivery_camera_id"
+    ],
+    "segment_entrypoints": [
+      "timeline",
+      "sources",
+      "instances",
+      "camera",
+      "capabilities",
+      "world_transform",
+      "lights",
+      "effects"
+    ],
+    "timeline_ranges": [
+      "source",
+      "observed",
+      "canonical",
+      "video"
+    ],
+    "frame_map": [
+      "status",
+      "source_basis",
+      "video_basis",
+      "runs",
+      "truncated_tail"
+    ],
+    "frame_map_run": [
+      "source_start",
+      "video_start",
+      "count",
+      "status"
+    ],
+    "timeline_alignment": [
+      "status",
+      "method",
+      "quality",
+      "note",
+      "evidence"
+    ],
+    "channel_subject": [
+      "kind",
+      "id"
+    ],
+    "channel_time": [
+      "range",
+      "sampling"
+    ],
+    "channel_coverage": [
+      "status",
+      "quality",
+      "reason"
+    ],
+    "channel_data": [
+      "path",
+      "encoding",
+      "layout",
+      "columns",
+      "shape",
+      "space",
+      "width_px",
+      "height_px",
+      "near_m",
+      "far_m",
+      "invalid_value",
+      "valid_mask",
+      "background_id",
+      "layer_index",
+      "layer_count",
+      "unit",
+      "camera_id",
+      "format",
+      "deformation_kind"
+    ],
+    "mask_labels": [
+      "schema",
+      "segment_id",
+      "mask_path",
+      "camera_id",
+      "layer_index",
+      "layer_count",
+      "background_id",
+      "object_id_map"
+    ],
+    "channel_valid_mask": [
+      "path",
+      "encoding",
+      "shape",
+      "layout",
+      "valid_value",
+      "invalid_value"
+    ],
+    "channel_derived_from": [
+      "inputs",
+      "method"
+    ],
+    "asset_topology": [
+      "schema",
+      "asset_id",
+      "status",
+      "index_encoding",
+      "coverage",
+      "index_count_total",
+      "source_mesh_count",
+      "source_path",
+      "index_layout",
+      "topology_state",
+      "winding",
+      "parts",
+      "blob",
+      "topology_semantics",
+      "source_ref",
+      "quality",
+      "topology_mesh_count"
+    ],
+    "asset_topology_part": [
+      "triangle_count",
+      "vertex_count",
+      "dag_path",
+      "node_id",
+      "index_count",
+      "part_index",
+      "index_offset"
+    ],
+    "asset_topology_blob": [
+      "path",
+      "sha256",
+      "byte_length"
+    ],
+    "rest_pose": [
+      "schema",
+      "asset_id",
+      "binary",
+      "layout",
+      "reference_state",
+      "space",
+      "joint_count",
+      "fields_per_joint",
+      "encoding",
+      "shape",
+      "source_frame",
+      "source_ref",
+      "quality",
+      "method",
+      "unit",
+      "source_path"
+    ],
+    "bind_pose": [
+      "schema",
+      "asset_id",
+      "binary",
+      "shape",
+      "binding_count",
+      "binding_entry_count",
+      "bound_joint_count",
+      "duplicate_joint_binding_count",
+      "joint_count_total",
+      "coverage",
+      "source_ref",
+      "quality",
+      "method",
+      "unit",
+      "layout",
+      "matrix_layout",
+      "matrix_convention",
+      "encoding",
+      "vector_convention",
+      "source_path",
+      "bindings"
+    ],
+    "bind_pose_binding": [
+      "skin_cluster",
+      "matrix_offset",
+      "joint_indices",
+      "matrix_count",
+      "binding_id"
+    ],
+    "binary_blob": [
+      "path",
+      "sha256",
+      "byte_length"
+    ],
+    "light_identity": [
+      "light_id",
+      "name",
+      "light_type",
+      "category",
+      "span",
+      "source_ref",
+      "attributes",
+      "base",
+      "tracks"
+    ],
+    "light_base": [
+      "reference_frame"
+    ],
+    "light_state": [
+      "enabled",
+      "intensity",
+      "color",
+      "exposure",
+      "temperature_k",
+      "profile_ref"
+    ],
+    "effect_identity": [
+      "effect_id",
+      "subject_id",
+      "effect_type",
+      "category",
+      "asset_ref",
+      "span",
+      "source_ref",
+      "attributes",
+      "base",
+      "tracks"
+    ],
+    "effect_base": [
+      "reference_frame"
+    ],
+    "effect_asset_ref": [
+      "asset_id",
+      "revision",
+      "node_id",
+      "variant_id"
+    ],
+    "appearance_vlm": [
+      "description",
+      "colors",
+      "materials",
+      "finish",
+      "origin",
+      "confidence",
+      "evidence_frames"
+    ]
+  },
+  "documents": [
+    {
+      "path": "catalog.json",
+      "kind": "json",
+      "schema": "cgw.catalog"
+    },
+    {
+      "path": "assets/index.json",
+      "kind": "json",
+      "schema": "cgw.asset_index"
+    },
+    {
+      "path": "assets/<asset_id>.json",
+      "kind": "json",
+      "schema": "cgw.asset",
+      "key": [
+        "asset_id",
+        "revision"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/manifest.json",
+      "kind": "json",
+      "schema": "cgw.segment"
+    },
+    {
+      "path": "segments/<segment_key>/timeline.json",
+      "kind": "json",
+      "schema": "cgw.timeline"
+    },
+    {
+      "path": "segments/<segment_key>/sources.json",
+      "kind": "json",
+      "schema": "cgw.sources"
+    },
+    {
+      "path": "segments/<segment_key>/world_from_source.json",
+      "kind": "json",
+      "schema": "cgw.world_transform"
+    },
+    {
+      "path": "segments/<segment_key>/instances.jsonl",
+      "kind": "jsonl",
+      "schema": "cgw.instance",
+      "key": [
+        "instance_id"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/camera.json",
+      "kind": "json",
+      "schema": "cgw.camera"
+    },
+    {
+      "path": "segments/<segment_key>/lights.jsonl",
+      "kind": "jsonl",
+      "schema": "cgw.light",
+      "key": [
+        "light_id"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/capabilities.json",
+      "kind": "json",
+      "schema": "cgw.capabilities"
+    },
+    {
+      "path": "segments/<segment_key>/tracks/<mask_stem>.labels.json",
+      "kind": "json",
+      "schema": "cgw.mask_labels",
+      "key": [
+        "mask_path"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/annotations/events.jsonl",
+      "kind": "jsonl",
+      "schema": "cgw.event",
+      "key": [
+        "event_id"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/annotations/contacts.jsonl",
+      "kind": "jsonl",
+      "schema": "cgw.contact",
+      "key": [
+        "contact_id"
+      ]
+    },
+    {
+      "path": "assets/topology/<asset_id>.json",
+      "kind": "json",
+      "schema": "cgw.asset_topology",
+      "key": [
+        "asset_id"
+      ]
+    },
+    {
+      "path": "assets/rig/<asset_id>.rest_pose.json",
+      "kind": "json",
+      "schema": "cgw.rest_pose",
+      "key": [
+        "asset_id"
+      ]
+    },
+    {
+      "path": "assets/rig/<asset_id>.bind_pose.json",
+      "kind": "json",
+      "schema": "cgw.bind_pose",
+      "key": [
+        "asset_id"
+      ]
+    },
+    {
+      "path": "segments/<segment_key>/effects.jsonl",
+      "kind": "jsonl",
+      "schema": "cgw.effect",
+      "key": [
+        "effect_id"
+      ]
+    }
+  ],
+  "payloads": {
+    "allowed_roots": [
+      "tracks/",
+      "annotations/"
+    ],
+    "track_root": "tracks/",
+    "annotation_root": "annotations/",
+    "track_path_pattern": "^tracks/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+$",
+    "mask_labels_suffix": ".labels.json",
+    "mask_labels_pattern": "^tracks/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.labels\\.json$",
+    "mask_labels_binding": "Replace the final extension of mask_ids.data.path with .labels.json; the labels document carries the layer's object_id_map.",
+    "mesh_topology_pattern": "topologies/topo_[0-9a-f]{16}\\.json",
+    "mesh_topology_blob_pattern": "topologies/topo_[0-9a-f]{16}\\.indices\\.u32",
+    "relative_to_segment_root": true,
+    "one_channel_per_path": true,
+    "schema_source": "capabilities.channels[].value_schema",
+    "encoding_source": "capabilities.channels[].data.encoding",
+    "annotation_bindings": {
+      "event": {
+        "path": "annotations/events.jsonl",
+        "value_schema": "event_interval",
+        "encoding": "jsonl_interval"
+      },
+      "contact": {
+        "path": "annotations/contacts.jsonl",
+        "value_schema": "contact_interval",
+        "encoding": "jsonl_interval"
+      }
+    }
+  },
+  "enums": {
+    "asset_kind": [
+      "character",
+      "prop",
+      "environment",
+      "light",
+      "fx",
+      "material",
+      "texture_set",
+      "rig",
+      "animation",
+      "lens_profile",
+      "other"
+    ],
+    "instance_type": [
+      "character",
+      "prop",
+      "environment",
+      "other"
+    ],
+    "subject_kind": [
+      "instance",
+      "camera",
+      "segment",
+      "light",
+      "effect"
+    ],
+    "channel": [
+      "transform",
+      "joint_pose",
+      "light_state",
+      "mesh_geometry",
+      "aabb",
+      "mask_ids",
+      "depth",
+      "pose_metrics",
+      "camera_pose",
+      "camera_intrinsics",
+      "event",
+      "contact",
+      "other"
+    ],
+    "status": [
+      "available",
+      "partial",
+      "missing",
+      "blocked",
+      "not_applicable"
+    ],
+    "quality": [
+      "verified",
+      "unverified",
+      "not_available",
+      "blocked"
+    ],
+    "sampling": [
+      "dense",
+      "sparse",
+      "interval",
+      "single"
+    ],
+    "encoding": [
+      "jsonl_columns",
+      "jsonl_sparse",
+      "jsonl_interval",
+      "f32le",
+      "u8",
+      "external"
+    ],
+    "origin": [
+      "source",
+      "derived",
+      "observed",
+      "human",
+      "unknown"
+    ],
+    "frame_basis": [
+      "source_frame",
+      "canonical_frame",
+      "video_frame_label"
+    ],
+    "camera_pose_convention": [
+      "camera_to_world"
+    ],
+    "depth_encoding": [
+      "f32le"
+    ],
+    "depth_convention": [
+      "camera_space_positive_forward"
+    ],
+    "depth_valid_mask_encoding": [
+      "u8"
+    ],
+    "mask_encoding": [
+      "u8"
+    ],
+    "raster_layout": [
+      "frame_major_row_major"
+    ],
+    "matrix_layout": [
+      "row_major",
+      "column_major"
+    ],
+    "effect_type": [
+      "mesh",
+      "particle",
+      "volumetric",
+      "simulation",
+      "compositing",
+      "other"
+    ]
+  },
+  "value_schemas": {
+    "transform_tqs": {
+      "fields": [
+        "tx",
+        "ty",
+        "tz",
+        "qx",
+        "qy",
+        "qz",
+        "qw",
+        "sx",
+        "sy",
+        "sz"
+      ]
+    },
+    "joint_pose_tqs": {
+      "fields_per_joint": [
+        "tx",
+        "ty",
+        "tz",
+        "qx",
+        "qy",
+        "qz",
+        "qw",
+        "sx",
+        "sy",
+        "sz"
+      ],
+      "space": "local",
+      "joint_order_source": "asset.rig.joints array order"
+    },
+    "camera_pose": {
+      "fields": [
+        "tx",
+        "ty",
+        "tz",
+        "qx",
+        "qy",
+        "qz",
+        "qw"
+      ],
+      "convention": "camera_to_world",
+      "axes": {
+        "right": "+X",
+        "up": "+Y",
+        "forward": "-Z"
+      },
+      "space": "z_up_right_handed_m",
+      "matrix_layout": "row_major",
+      "vector_convention": "column_vector",
+      "quaternion_order": "xyzw",
+      "quaternion_canonical_sign": "qw >= 0; if qw == 0, first nonzero of qx,qy,qz is positive",
+      "translation_unit": "m",
+      "conversion": "Ensure the source camera matrix is camera_to_world in source world. Apply world_from_source, extract the rigid rotation and translation, normalize rotation, convert to xyzw quaternion, then canonicalize its sign. Never compose raw Euler angles."
+    },
+    "light_state": {
+      "kind": "json_object",
+      "fields": [
+        "enabled",
+        "intensity",
+        "color",
+        "exposure",
+        "temperature_k",
+        "profile_ref"
+      ]
+    },
+    "mesh_geometry_external": {
+      "kind": "external_reference",
+      "fields": [
+        "path",
+        "format",
+        "deformation_kind"
+      ],
+      "path_kind": "directory",
+      "package_manifest": "package.json",
+      "frame_metadata_pattern": "frame_{frame:06d}.json",
+      "vertex_pattern": "frame_{frame:06d}.vertices.f32",
+      "topology_manifest_directory": "topologies/",
+      "topology_manifest_pattern": "topologies/{topology_id}.json",
+      "frame_topology_field": "topology_id",
+      "frame_addressing": "Derived from channel.time.range and channel.time.sampling; no frame index file is stored.",
+      "invariant_metadata": "Parts, materials and deformation_kind are stored once per package or channel. Effective triangle topology is content-addressed once per topology_id and referenced by frames; no per-frame index payload is stored."
+    },
+    "aabb_minmax": {
+      "fields": [
+        "min_m",
+        "max_m"
+      ],
+      "space": "z_up_right_handed_m"
+    },
+    "mask_ids": {
+      "encoding": "u8",
+      "background_id": 0,
+      "non_background_id_range": [
+        1,
+        255
+      ],
+      "max_non_background_ids_per_layer": 255,
+      "instance_count_limit": "none",
+      "layer_index_required": true,
+      "layer_index_base": 0,
+      "layer_count_required": true,
+      "layer_scope": "camera",
+      "layer_composition": "union",
+      "layer_pixels_disjoint": true,
+      "instance_single_layer": true,
+    "pixel_value_rule": "0 or a uint8 ID declared in the sibling mask labels document",
+      "shape": [
+        "frame",
+        "height",
+        "width"
+      ],
+      "layout": "frame_major_row_major",
+      "width_height_required": true,
+      "camera_id_required": true,
+      "camera_subject_match_required": true
+    },
+    "depth_map": {
+      "encoding": "f32le",
+      "unit": "m",
+      "space": "camera_space_positive_forward",
+      "forward_convention": "positive_depth_along_camera_forward",
+      "pixel_convention": "origin_top_left_u_right_v_down",
+      "camera_local_unprojection": "p_camera_local = [(u-cx)*d/fx, -(v-cy)*d/fy, -d]",
+      "shape": [
+        "frame",
+        "height",
+        "width"
+      ],
+      "layout": "frame_major_row_major",
+      "width_height_required": true,
+      "invalid_value": 0,
+      "valid_mask": {
+        "path_required": true,
+        "distinct_path_required": true,
+        "encoding": "u8",
+        "shape": [
+          "frame",
+          "height",
+          "width"
+        ],
+        "layout": "frame_major_row_major",
+        "valid_value": 1,
+        "invalid_value": 0
+      },
+      "camera_id_required": true,
+      "camera_subject_match_required": true,
+      "near_far_required": true
+    },
+    "pose_metrics": {
+      "fields": [
+        "root_velocity_mps",
+        "root_height_m",
+        "hip_height_m",
+        "shoulder_yaw_deg",
+        "joint_activity_mps"
+      ],
+      "derived_from_required": true
+    },
+    "event_interval": {
+      "fields": [
+        "event_id",
+        "event_type",
+        "taxonomy",
+        "start_frame",
+        "end_frame",
+        "participants",
+        "contact_refs",
+        "attributes",
+        "origin",
+        "method",
+        "confidence",
+        "source_refs",
+        "quality"
+      ]
+    },
+    "contact_interval": {
+      "fields": [
+        "contact_id",
+        "start_frame",
+        "end_frame",
+        "participants",
+        "kind",
+        "attributes",
+        "origin",
+        "method",
+        "confidence",
+        "source_refs",
+        "quality"
+      ]
+    },
+    "appearance_vlm": {
+      "kind": "json_object",
+      "fields": [
+        "description",
+        "colors",
+        "materials",
+        "finish",
+        "origin",
+        "confidence",
+        "evidence_frames"
+      ],
+      "origin_values": [
+        "vlm_inferred"
+      ],
+      "confidence_values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "field_types": {
+        "description": "non_empty_string",
+        "colors": "non_empty_semantic_color_name[]",
+        "materials": "non_empty_semantic_material_name[]",
+        "finish": "non_empty_string",
+        "origin": "appearance_origin_enum",
+        "confidence": "appearance_confidence_enum",
+        "evidence_frames": "nonempty_sorted_unique_source_frame_integer[]"
+      },
+      "color_semantics": "colors contains coarse semantic color names inferred by the VLM from evidence_frames. It is not RGB, a pixel mean, a material base color, a color-space payload, or a per-frame color track.",
+      "rule": "Store only the semantic appearance conclusion for an instance whose observed appearance is constant."
+    }
+  },
+  "invariants": [
+    "The base contract contains no task definitions, prompts, questions, answers, task-specific labels, splits, sample manifests, or training shards.",
+    "An asset is global and revisioned; an instance references an exact asset revision or subasset node.",
+    "A segment has exactly one delivery camera. Calibration is stored once in camera.json; camera motion is a capability track.",
+    "capabilities.json is the sole channel registry and capability declaration. It indexes available data and declares unavailable channels.",
+    "Every capability channel declares subject.kind and subject.id explicitly. segment requires id null; instance, camera, light, and effect require a non-empty string id. Grouping uses (kind, id), and only instance subjects participate in instance tracks.",
+    "An available or partial channel declares data with mandatory path and encoding plus only the applicable decoder fields. A missing, blocked, or not-applicable channel declares data: null and a reason.",
+    "Depth is a defined channel capability. A segment without depth declares missing depth and must not fabricate payloads.",
+    "Payload rows omit schema, segment, instance, coordinate frame, units, quality, and provenance metadata.",
+    "An instance base value and a channel value must not claim the same fact at the same time.",
+    "Instance IDs do not use a redundant instance_ prefix; the document and row structure already identify the entity as an instance.",
+    "A channel range must be contained by the subject span. Dense sampling has one row per frame in range.",
+    "Frame numbers inherit the segment timeline basis unless the channel overrides it.",
+    "Camera pose uses camera_to_world; world_to_camera and view matrices are derived by consumers.",
+    "Joint pose uses the subject instance asset rig joint order and local joint transforms; channel metadata does not repeat the asset joint order or joint count.",
+    "Events and contacts are generic segment-level annotations, not task answers, prompts, or splits.",
+    "2D boxes, normalized observations, pixel areas, centroids, and frame navigation are derived, not stored.",
+    "Asset source lineage resolves in assets/index.json#sources; segment source lineage resolves in segment sources.json; assets, channels, events, and contacts use source_ref or source_refs.",
+    "Unavailable data is represented by capability status and reason, never by null rows or fabricated values.",
+    "Task compilation output is outside the base delivery tree.",
+    "Asset source_ref values resolve only to assets/index.json#sources and must not depend on a segment.",
+    "Depth channels declare encoding, unit, space, shape, layout, width_px, height_px, invalid value, valid mask, camera_id, near/far range, and a distinct valid_mask.path.",
+    "Depth and its valid mask have identical shape and layout; valid mask value 1 means valid geometry coverage and 0 means no geometry coverage.",
+    "Mask IDs are uint8 with background 0 and per-layer non-background IDs 1..255. A segment has no instance-count limit; when more than 255 instances require masking, producers add mask layers instead of dropping or renumbering instances.",
+    "Every mask layer declares layer_index and layer_count; layers of one camera have disjoint non-background pixels, and an instance maps to at most one layer per camera.",
+    "Every data.path and valid_mask.path is relative to the segment root, uses tracks/ or the fixed event/contact annotation paths, and contains no absolute path or '..'.",
+    "Every static document has a documents entry; every dynamic payload resolves through capabilities.channels[].data and value_schema.",
+    "Every mask_ids channel has exactly one sibling labels document at the same tracks/ path with its final extension replaced by .labels.json. object_id_map exists only in that labels document, never in capabilities.channels[].data; mask_path, camera_id, layer_index, layer_count and background_id must match the mask channel.",
+    "Camera pose_convention is camera_to_world; camera axes are +X right, +Y up, -Z forward; camera matrices are row-major with column-vector multiplication; camera track quaternions are normalized xyzw camera-to-world rotations canonicalized to qw >= 0.",
+    "Camera pose conversion uses the source camera world matrix and world_from_source, never composes raw Euler angles directly, and applies any source-local-axis conversion before the world transform.",
+    "Event and contact annotation files, when present, are each registered by exactly one matching capability.",
+    "Every declared schema field is present except in objects declared by sparse_objects. Outside those objects, unknown values use null, [] or {}, and field sets are fixed by allowed_top_level and required_fields.",
+    "instances.jsonl#base is sparse: reference_frame is required; transform, appearance_vlm and physics are present only when the instance has an explicit constant value. Omitted fields are not represented by null.",
+    "Rendering visibility is not a delivered instance, light, or effect fact. Instance lifecycle is represented by span; current-frame observations are represented by mask and depth channels. Engineering visibility remains source/QA evidence outside the delivery contract.",
+    "Asset topology manifests store only asset-default triangle indices. Effective evaluated triangle topology is stored once per content-addressed topology_id under the mesh package and referenced by frames.",
+    "rest_pose_ref and bind_pose_ref point to dataset-root-relative rig manifests. bind_pose is grouped by skinCluster and may repeat a joint when different skinned meshes carry different bind matrices.",
+    "Every mesh frame topology_id resolves to tracks/meshes/<instance_id>/topologies/<topology_id>.json; the manifest hash, part counts and blob size are verified, and no per-frame indices.u32 payload exists.",
+    "Event and contact rows use derived or source origin, predefined taxonomy identifiers, resolvable source_refs and instance participants; event types are limited to the declared taxonomy.",
+    "Contact rows are pairwise geometric relation evidence and never carry action labels; event rows are semantic action intervals and reference contact evidence through contact_refs.",
+    "Asset rig.joints is the sole authoritative joint order. rest_pose, bind_pose and joint_pose payloads reference the asset through asset_id and instance binding; they do not repeat a joint_order_ref field.",
+    "Capability and instance attributes do not store frame, joint, exported-mesh or masked-instance count summaries already determined by payload rows, channel time ranges, instance spans, asset rig definitions or object_id_map size.",
+    "An effective mesh topology_id is content-addressed from the SHA-256 of its index blob. Identical effective index payloads are stored once per mesh package and reused by frames; asset-default topology remains a separate asset definition.",
+    "instances.jsonl contains only physical scene objects with a segment-stable instance_id, independent geometry or physical proxy, and a lifecycle span; their geometry intersects the delivery camera frustum and projects inside the delivery image in at least one frame, including fully occluded objects. Instances may serve as subjects for tracking, asset binding, or semantic annotation. Effects are stored in effects.jsonl, lights in lights.jsonl, and the delivery camera in camera.json.",
+    "An instance boundary is the nearest authored transform representing an independent semantic or manipulable object. Multiple shapes and part transforms of one assembly stay in one instance; multiple independent objects under a collection group are not merged into one instance.",
+    "Light rows are scene parameters, not image entities. Lights do not have mask IDs, do not appear in object_id_map, and do not acquire an asset_ref merely to become instances.",
+    "A static object may be split from a source collection without duplicating its geometry facts: each split instance owns its own mesh package, AABB payload and mask ID, while the reusable asset remains a single revisioned asset with separately addressable nodes.",
+    "Effect rows are visible non-physical phenomena. They may reference assets and tracks, but they never occupy instances.jsonl, never receive mask IDs, and never appear in object_id_map.",
+    "Mask object_id_map values resolve only to physical instance IDs. Lights, effects, and the delivery camera are excluded from instance masks regardless of visibility.",
+    "Instances with constant appearance store inferred semantic appearance in instances.jsonl#base.appearance_vlm; appearance_defaults remains asset-owned material defaults.",
+    "Instance color information exists only as LLM-inferred semantic names in base.appearance_vlm.colors. No instance-level RGB color channel is part of this contract."
+  ],
+  "notes": [
+    "This contract is structural and contains no concrete segment data.",
+    "Template placeholders are replaced by a producer and are not valid observations.",
+    "The field specification is the human-readable companion to this contract.",
+    "Asset sources are dataset-level; segment source files do not own asset lineage.",
+    "Depth valid masks and mask ID limits are part of the contract, not reader-specific conventions. Mask ID to instance mappings are stored beside the mask payload, not in capabilities.",
+    "Document paths are relative to the dataset root; payload paths are relative to the segment root.",
+    "Asset source IDs are unique within assets/index.json#sources; segment source IDs are unique within the segment sources.json.",
+    "A mask layer is an encoding page, not an instance-count limit. Layer count grows with the number of instances that require masking.",
+    "Schema type names carry no version suffix.",
+    "Missing fields are not valid outside declared sparse objects. Producers omit optional fields in those objects when no value exists and write an explicit null, empty array, or empty object elsewhere.",
+    "A light row describes illumination parameters; it is not a visible object and is not maskable.",
+    "An instance row describes one scene object occurrence, not a Maya collection group or an arbitrary mesh shape.",
+    "Occlusion does not remove an instance. Off-image, behind-camera and asset-library-only objects do not create segment instances.",
+    "appearance_vlm is optional when no image evidence exists; omission means no VLM observation, not that the object has no appearance."
+  ],
+  "taxonomies": {
+    "cgw.embodied_actions": {
+      "description": "Predefined semantic action classes for interval annotations. Contacts are primitive geometric relation evidence; event.contact_refs links semantic actions to those contacts. Producers emit only classes supported by explicit geometric evidence and record evaluated non-detections in the event capability attributes.",
+      "event_types": [
+        {
+          "event_type": "locomotion.walk",
+          "participant_roles": [
+            "actor"
+          ],
+          "evidence": "body-height-normalized horizontal root motion and alternating left/right foot motion"
+        },
+        {
+          "event_type": "locomotion.turn",
+          "participant_roles": [
+            "actor"
+          ],
+          "evidence": "unwrapped hip-line yaw motion sustained over time"
+        },
+        {
+          "event_type": "interaction.pick_up",
+          "participant_roles": [
+            "actor",
+            "object"
+          ],
+          "evidence": "actor-object surface proximity followed by object rise"
+        },
+        {
+          "event_type": "interaction.hold",
+          "participant_roles": [
+            "actor",
+            "object"
+          ],
+          "evidence": "persistent actor-object surface proximity after a derived lift"
+        },
+        {
+          "event_type": "interaction.put_down",
+          "participant_roles": [
+            "actor",
+            "object"
+          ],
+          "evidence": "object height drop from its held peak while proximity persists"
+        },
+        {
+          "event_type": "posture.sit",
+          "participant_roles": [
+            "actor"
+          ],
+          "evidence": "sustained lower-limb flexion with reduced hip-to-ankle span and upright torso"
+        }
+      ]
+    }
+  }
+}

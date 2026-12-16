@@ -1,0 +1,19 @@
+{
+  "schema": "cgw.mesh_topology",
+  "topology_id": "topo_${TOPOLOGY_HASH16}",
+  "index_encoding": "u32le",
+  "index_layout": "part_major",
+  "topology_semantics": "triangle_indices_only",
+  "parts": [
+    {
+      "part_index": 0,
+      "triangle_count": 0,
+      "index_offset": 0
+    }
+  ],
+  "blob": {
+    "path": "topo_${TOPOLOGY_HASH16}.indices.u32",
+    "sha256": "${TOPOLOGY_SHA256}",
+    "byte_length": 0
+  }
+}

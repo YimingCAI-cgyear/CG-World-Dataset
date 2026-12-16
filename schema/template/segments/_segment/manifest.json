@@ -1,0 +1,25 @@
+{
+  "schema": "cgw.segment",
+  "segment_id": "${SEGMENT_ID}",
+  "root_family_id": "${ROOT_FAMILY_ID}",
+  "status": "partial",
+  "identity": {
+    "project": "${PROJECT}",
+    "sequence": "${SEQUENCE}",
+    "scene": "${SCENE}",
+    "shot": "${SHOT}",
+    "source_clip_id": "${SOURCE_CLIP_ID}",
+    "content_type": "${CONTENT_TYPE}",
+    "delivery_camera_id": "${CAMERA_ID}"
+  },
+  "entrypoints": {
+    "timeline": "timeline.json",
+    "sources": "sources.json",
+    "instances": "instances.jsonl",
+    "camera": "camera.json",
+    "capabilities": "capabilities.json",
+    "world_transform": "world_from_source.json",
+    "lights": "lights.jsonl",
+    "effects": "effects.jsonl"
+  }
+}

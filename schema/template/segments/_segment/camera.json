@@ -1,0 +1,43 @@
+{
+  "schema": "cgw.camera",
+  "camera_id": "${CAMERA_ID}",
+  "delivery": true,
+  "calibration": {
+    "status": "missing",
+    "quality": "not_available",
+    "reason": "calibration_not_available",
+    "image_size": null,
+    "intrinsics": {
+      "fx": null,
+      "fy": null,
+      "cx": null,
+      "cy": null,
+      "convention": null
+    },
+    "distortion": {
+      "model": null,
+      "coefficients": []
+    },
+    "note": null
+  },
+  "lens": {
+    "focal_length_mm": null,
+    "sensor_width_mm": null,
+    "sensor_height_mm": null,
+    "film_fit": null,
+    "horizontal_film_offset_mm": null,
+    "vertical_film_offset_mm": null,
+    "lens_squeeze_ratio": null,
+    "overscan": null,
+    "near_clip_m": null,
+    "far_clip_m": null,
+    "f_stop": null,
+    "focus_distance_m": null,
+    "depth_of_field": null
+  },
+  "pose_convention": "camera_to_world",
+  "tracks": {
+    "pose": "${TRACK_ID_CAMERA_POSE}"
+  },
+  "source_ref": "${SOURCE_ID}"
+}
