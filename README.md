@@ -10,6 +10,12 @@ CG-World consists of three parts: a protocol, a dataset, and a benchmark. The pr
 
 This repository hosts the CG-World dataset protocol and data schema: the field specification, machine-readable contract, and delivery template used to organize world-state segments. Dataset release materials will be added according to the release plan in the paper.
 
+## Dataset on Hugging Face
+
+The actual dataset files are hosted on Hugging Face: [YimingCAI-cgyear/CG-World-Dataset-Demo](https://huggingface.co/datasets/YimingCAI-cgyear/CG-World-Dataset-Demo).
+
+The demo contains one shot (`Ep007_sc004_106`, 170 frames, 6.8 s, 25 fps) delivered by the CG-World pipeline: third-person full-frame delivery, stereo first-person deliveries (left and right), and the original production media with per-frame point clouds. This GitHub repository provides the dataset protocol and schema; the data files follow the schema and are stored in the Hugging Face repository.
+
 ## Repository Structure
 
 ```text

@@ -10,6 +10,12 @@ CG-World 由三个部分组成：协议、数据集和基准。协议定义世�
 
 本仓库提供 CG-World 的数据集协议与数据 Schema，包括字段规范、机器可读契约以及用于组织世界状态片段的交付模板。数据集发布材料将按照论文中的发布计划补充。
 
+## Hugging Face 数据集
+
+实际数据文件托管在 Hugging Face：[YimingCAI-cgyear/CG-World-Dataset-Demo](https://huggingface.co/datasets/YimingCAI-cgyear/CG-World-Dataset-Demo)。
+
+Demo 包含由 CG-World 管线交付的一个镜头（`Ep007_sc004_106`，170 帧，6.8 秒，25 fps）：第三人称全画幅交付、立体第一人称交付（左/右眼），以及带有逐帧点云的原始制作素材。本 GitHub 仓库提供数据集协议与 Schema，数据文件遵循该 Schema 并存放于 Hugging Face 仓库中。
+
 ## 仓库结构
 
 ```text
